@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: mlflow-app
+  namespace: infra-tools # ArgoCD живе тут
+spec:
+  project: default
+  source:
+    repoURL: "https://community-charts.github.io/helm-charts" # Репозиторій чартів MLflow
+    chart: mlflow
+    targetRevision: 0.7.1 # Версія чарту
+    helm:
+      values: |
+        service:
+          type: ClusterIP
+          port: 5000
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: application # Куди будемо деплоїти MLflow
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
